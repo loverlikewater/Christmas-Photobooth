@@ -145,10 +145,10 @@ const DEFAULT={
   bunny:[{file:'bunny-hood.png',anchor:'face',w:2.25,x:0,y:0,ax:.487,ay:.703,r:0},{file:'red-bow.png',anchor:'head',w:.5,x:-.36,y:-.12,ax:.5,ay:.5,r:-18}],
   hood:[{file:'balaclava.png',anchor:'face',w:1.95,x:0,y:0,ax:.493,ay:.441,r:0}],
   stars:[],
-  muffs:[{file:'earmuffs.png',anchor:'head',w:2.2,x:0,y:.75,ax:.5,ay:.7,r:0}],
-  tree:[{file:'tree-hat.png',anchor:'head',w:1.5,x:0,y:.4,ax:.5,ay:.97,r:0}],
+  muffs:[{file:'earmuffs.png',anchor:'head',w:1.63,x:0,y:.7,ax:.5,ay:.74,r:0}],
+  tree:[{file:'tree-hat.png',anchor:'head',w:1.5,x:0,y:.28,ax:.5,ay:.97,r:0}],
   angel:[{file:'wings.png',anchor:'body',w:2.1,x:0,y:-.2,ax:.5,ay:.3,r:0,behind:true},{file:'halo.png',anchor:'head',w:1.05,x:0,y:-.35,ax:.5,ay:.5,r:0}],
-  snow:[{file:'blush-snow.png',anchor:'face',w:1.02,x:0,y:.1,ax:.5,ay:.45,r:0}],
+  snow:[{file:'blush.png',anchor:'face',w:1.02,x:0,y:-.1,ax:.5,ay:.45,r:0,blend:'multiply'},{file:'snow-crystals.png',anchor:'face',w:1.02,x:0,y:-.1,ax:.5,ay:.45,r:0,shadow:true}],
   bow:[{file:'red-bow.png',anchor:'head',w:2.32,x:.15,y:-.04,ax:.5,ay:.6,r:8}],
   santa:[{file:'santa-hat.png',anchor:'head',w:1.95,x:.06,y:.34,ax:.58,ay:.82,r:0}]
 };
@@ -169,12 +169,12 @@ const mc=mk(320,180),mx=mc.getContext('2d',{willReadFrequently:true});
 
 /* ---------- config (saved per browser) ---------- */
 let CFG=JSON.parse(JSON.stringify(DEFAULT));
-try{const s=JSON.parse(localStorage.getItem('xb-cfg2')||'null');if(s)for(const k in s)if(CFG[k])s[k].forEach((l,i)=>{if(CFG[k][i]&&CFG[k][i].file===l.file)Object.assign(CFG[k][i],l)})}catch(e){}
-const saveCfg=()=>{try{localStorage.setItem('xb-cfg2',JSON.stringify(CFG))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('xb-cfg3')||'null');if(s)for(const k in s)if(CFG[k])s[k].forEach((l,i)=>{if(CFG[k][i]&&CFG[k][i].file===l.file)Object.assign(CFG[k][i],l)})}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem('xb-cfg3',JSON.stringify(CFG))}catch(e){}};
 
 /* ---------- assets ---------- */
 const IMG={};
-function loadImg(file,url){const im=new Image();im.onload=()=>{IMG[file]=im};im.src=url||('assets/'+file+'?v=9');}
+function loadImg(file,url){const im=new Image();im.onload=()=>{IMG[file]=im};im.src=url||('assets/'+file+'?v=11');}
 for(const k in DEFAULT)DEFAULT[k].forEach(l=>loadImg(l.file));
 STAR_FILES.forEach(f=>loadImg(f));
 const STAR_FALLBACK=(()=>{const c=mk(64,64),g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,230,150,1)');q.addColorStop(.2,'rgba(255,210,110,.5)');q.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=q;g.fillRect(0,0,64,64);g.fillStyle='#fff';g.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/2;g.moveTo(32,32);g.quadraticCurveTo(32+Math.cos(a+.78)*4,32+Math.sin(a+.78)*4,32+Math.cos(a)*30,32+Math.sin(a)*30);g.quadraticCurveTo(32+Math.cos(a-.78)*4,32+Math.sin(a-.78)*4,32,32)}g.fill();return c})();
@@ -192,6 +192,8 @@ function drawLayer(c,L,fr){
   const im=IMG[L.file],ar=im?im.naturalHeight/im.naturalWidth:(L.anchor==='face'?1.25:.75);
   const w=L.w*fr.u,h=L.anchor==='face'?w*ar*(fr.v/(fr.u*1.2)):w*ar; // face: 얼굴이 길면 세로로 늘어남
   c.save();c.translate(fr.x,fr.y);c.rotate(fr.a+L.r*Math.PI/180);c.translate(L.x*fr.u-L.ax*w,L.y*fr.u-L.ay*h);
+  if(L.blend)c.globalCompositeOperation=L.blend;
+  if(L.shadow){c.shadowColor='rgba(120,40,60,.35)';c.shadowBlur=w*.004;c.shadowOffsetY=w*.002}
   if(im)c.drawImage(im,0,0,w,h);else placeholder(c,w,h,'assets/'+L.file);
   c.restore()}
 
