@@ -201,22 +201,22 @@ const ANCH=[0,2,5,7,8,11,12,13,14,15,16];
 function anchors(){const m={};if(pose)for(const i of ANCH)if(pose[i].v>.5)m['p'+i]=pose[i];if(face)for(const i of[10,234,454])m['f'+i]=face[i];return m}
 function maskAt(x,y){if(!maskData)return 0;const X=x/W*mc.width|0,Y=y/H*mc.height|0;if(X<0||Y<0||X>=mc.width||Y>=mc.height)return 0;return maskData[(Y*mc.width+X)*4+3]}
 function stepStars(){
-  const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000);lastT=now;const am=anchors(),u=W/1280;
-  for(let k=0;k<dt*45;k++)P.push({x:R(0,W),y:-20,vy:R(60,130)*u,sw:R(0,6.3),sp:R(-1,1),rot:R(0,6.3),z:pickStar(),sz:R(.6,1.4)*(Math.random()<.1?1.8:1),ph:R(0,6.3)});
+  const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000);lastT=now;const am=anchors(),u=Math.max(W,H)/1280;
+  for(let k=0;k<dt*60;k++)P.push({x:R(0,W),y:-20,vy:R(170,320)*u,sw:R(0,6.3),sp:R(-1,1),rot:R(0,6.3),z:pickStar(),sz:R(.6,1.4)*(Math.random()<.1?1.8:1),ph:R(0,6.3)});
   const cs=W/90,occ=new Set();
   for(const s of S){const a=am[s.a];if(a){s.x=a.x+s.dx;s.y=a.y+s.dy}occ.add((s.x/cs|0)+','+(s.y/cs|0))}
   const keep=[];
-  for(const p of P){p.sw+=dt*2;p.rot+=p.sp*dt;p.x+=Math.sin(p.sw)*14*u*dt;p.y+=p.vy*dt;if(p.y>H+20)continue;
-    if(maskAt(p.x,p.y+4*u)>140||occ.has((p.x/cs|0)+','+((p.y/cs|0)+1))){
+  for(const p of P){p.sw+=dt*2;p.rot+=p.sp*dt;p.x+=Math.sin(p.sw)*22*u*dt;p.y+=p.vy*dt;if(p.y>H+20)continue;
+    if(maskAt(p.x,p.y+6*u)>110||occ.has((p.x/cs|0)+','+((p.y/cs|0)+1))){
       let best=null,bd=1e9;for(const k in am){const a=am[k],d=(a.x-p.x)**2+(a.y-p.y)**2;if(d<bd){bd=d;best=k}}
       p.a=best;p.dx=best?p.x-am[best].x:0;p.dy=best?p.y-am[best].y:0;S.push(p);occ.add((p.x/cs|0)+','+(p.y/cs|0));continue}
     keep.push(p)}
-  P=keep;if(S.length>600)S.splice(0,S.length-600);
+  P=keep;if(S.length>700)S.splice(0,S.length-700);
 }
 function drawStars(c){
-  const t=performance.now()/1000,u=W/1280;
+  const t=performance.now()/1000,u=Math.max(W,H)/1280;
   for(const[list,set] of[[P,0],[S,1]])for(const p of list){
-    const im=IMG[STAR_FILES[p.z]],sw=(im?im.naturalWidth/12:36)*p.sz*u*(set?.85+.25*Math.sin(t*4+p.ph):1),sh=im?sw*im.naturalHeight/im.naturalWidth:sw;
+    const im=IMG[STAR_FILES[p.z]],sw=(im?im.naturalWidth/361*58:50)*p.sz*u*(set?.85+.25*Math.sin(t*4+p.ph):1),sh=im?sw*im.naturalHeight/im.naturalWidth:sw;
     c.save();c.translate(p.x,p.y);c.rotate(p.z<3?0:p.rot);c.globalCompositeOperation=im?'screen':'lighter';c.drawImage(im||STAR_FALLBACK,-sw/2,-sh/2,sw,sh);c.restore()}
 }
 
