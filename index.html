@@ -174,7 +174,7 @@ const saveCfg=()=>{try{localStorage.setItem('xb-cfg',JSON.stringify(CFG))}catch(
 
 /* ---------- assets ---------- */
 const IMG={};
-function loadImg(file,url){const im=new Image();im.onload=()=>{IMG[file]=im};im.src=url||('assets/'+file+'?v=4');}
+function loadImg(file,url){const im=new Image();im.onload=()=>{IMG[file]=im};im.src=url||('assets/'+file+'?v=5');}
 for(const k in DEFAULT)DEFAULT[k].forEach(l=>loadImg(l.file));
 STAR_FILES.forEach(f=>loadImg(f));
 const STAR_FALLBACK=(()=>{const c=mk(64,64),g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,230,150,1)');q.addColorStop(.2,'rgba(255,210,110,.5)');q.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=q;g.fillRect(0,0,64,64);g.fillStyle='#fff';g.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/2;g.moveTo(32,32);g.quadraticCurveTo(32+Math.cos(a+.78)*4,32+Math.sin(a+.78)*4,32+Math.cos(a)*30,32+Math.sin(a)*30);g.quadraticCurveTo(32+Math.cos(a-.78)*4,32+Math.sin(a-.78)*4,32,32)}g.fill();return c})();
