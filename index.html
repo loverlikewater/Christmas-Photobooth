@@ -152,8 +152,15 @@ const DEFAULT={
   bow:[{file:'red-bow.png',anchor:'head',w:2.32,x:.15,y:-.04,ax:.5,ay:.6,r:8}],
   santa:[{file:'santa-hat.png',anchor:'head',w:1.95,x:.06,y:.34,ax:.58,ay:.82,r:0}]
 };
-const STAR_FILES=['star.png','star2.png','star3.png','star4.png','star5.png','star6.png'],STAR_W=[.3,.3,.15,.08,.09,.08];
-const pickStar=()=>{let r=Math.random();for(let i=0;i<STAR_W.length;i++){if((r-=STAR_W[i])<0)return i}return 0};
+/* 별빛 파티클: assets/p-*.png. kind별로 떨어지는 속도·크기·몸에 쌓이는지 정해요. */
+const PK={
+  star:{files:['p-star1.png','p-star2.png','p-star3.png','p-trio.png'],rate:3.2,vy:[80,150],w:[26,60],stick:.55,tw:1},
+  burst:{files:['p-burst1.png','p-burst2.png'],rate:1.6,vy:[70,130],w:[30,58],stick:.4,tw:1},
+  dots:{files:['p-dots.png'],rate:1.1,vy:[150,210],w:[90,140],stick:0},
+  rain:{files:['p-rain.png'],rate:2.2,vy:[420,560],w:[110,170],stick:0,a:.8},
+  grain:{rate:110,vy:[210,350],r:[1.1,2.6],stick:1}
+};
+const GOLD=['#f3d27a','#e9c25c','#fbe6a8','#d9ae4a','#fff3cf'];
 const EFFECTS=[{id:'bunny',n:'토끼 모자'},{id:'hood',n:'바라클라바'},{id:'stars',n:'별빛 쌓이기'},{id:'muffs',n:'털 귀마개'},{id:'tree',n:'트리 털모자'},{id:'angel',n:'천사 링과 날개'},{id:'snow',n:'눈꽃 주근깨'},{id:'bow',n:'빨간 리본'},{id:'santa',n:'산타 모자'}];
 
 const $=s=>document.querySelector(s);
@@ -174,10 +181,9 @@ const saveCfg=()=>{try{localStorage.setItem('xb-cfg4',JSON.stringify(CFG))}catch
 
 /* ---------- assets ---------- */
 const IMG={};
-function loadImg(file,url){const im=new Image();im.onload=()=>{IMG[file]=im};im.src=url||('assets/'+file+'?v=12');}
+function loadImg(file,url){const im=new Image();im.onload=()=>{IMG[file]=im};im.src=url||('assets/'+file+'?v=13');}
 for(const k in DEFAULT)DEFAULT[k].forEach(l=>loadImg(l.file));
-STAR_FILES.forEach(f=>loadImg(f));
-const STAR_FALLBACK=(()=>{const c=mk(64,64),g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,230,150,1)');q.addColorStop(.2,'rgba(255,210,110,.5)');q.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=q;g.fillRect(0,0,64,64);g.fillStyle='#fff';g.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/2;g.moveTo(32,32);g.quadraticCurveTo(32+Math.cos(a+.78)*4,32+Math.sin(a+.78)*4,32+Math.cos(a)*30,32+Math.sin(a)*30);g.quadraticCurveTo(32+Math.cos(a-.78)*4,32+Math.sin(a-.78)*4,32,32)}g.fill();return c})();
+for(const k in PK)(PK[k].files||[]).forEach(f=>loadImg(f));loadImg('p-pile.png');
 
 /* ---------- anchors ---------- */
 function headF(){if(!face)return null;const a=face[234],b=face[454],t=face[10],c=face[152];const w=Math.hypot(b.x-a.x,b.y-a.y);return{x:t.x,y:t.y,a:Math.atan2(b.y-a.y,b.x-a.x),u:w,v:w,cx:(t.x+c.x)/2,cy:(t.y+c.y)/2,fh:Math.hypot(c.x-t.x,c.y-t.y)}}
@@ -204,24 +210,33 @@ function anchors(){const m={};if(pose)for(const i of ANCH)if(pose[i].v>.5)m['p'+
 function maskAt(x,y){if(!maskData)return 0;const X=x/W*mc.width|0,Y=y/H*mc.height|0;if(X<0||Y<0||X>=mc.width||Y>=mc.height)return 0;return maskData[(Y*mc.width+X)*4+3]}
 function stepStars(){
   const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000);lastT=now;const am=anchors(),u=Math.max(W,H)/1280;
-  for(let k=0;k<dt*60;k++)P.push({x:R(0,W),y:-20,vy:R(170,320)*u,sw:R(0,6.3),sp:R(-1,1),rot:R(0,6.3),z:pickStar(),sz:R(.6,1.4)*(Math.random()<.1?1.8:1),ph:R(0,6.3)});
-  const cs=W/90,occ=new Set();
-  for(const s of S){const a=am[s.a];if(a){s.x=a.x+s.dx;s.y=a.y+s.dy}occ.add((s.x/cs|0)+','+(s.y/cs|0))}
+  for(const k in PK){const d=PK[k];let n=d.rate*dt;while(n>0){if(Math.random()<n){
+    const p={k,x:R(-20,W+20),y:-30*u,vy:R(...d.vy)*u,sw:R(0,6.3),ph:R(0,6.3)};
+    if(k==='grain'){p.r=R(...d.r)*u;p.col=GOLD[Math.random()*GOLD.length|0]}else{p.f=d.files[Math.random()*d.files.length|0];p.w=R(...d.w)*u;p.rot=k==='star'||k==='burst'?R(-.25,.25):0}
+    p.stick=Math.random()<d.stick;if(k==='rain')p.y=-p.w*1.2;P.push(p)}n-=1}}
+  const cs=Math.max(3,W/160),occ=new Set();
+  for(const s of S){const a=am[s.a];if(a){s.x=a.x+s.dx;s.y=a.y+s.dy}if(s.k==='grain')occ.add((s.x/cs|0)+','+(s.y/cs|0))}
   const keep=[];
-  for(const p of P){p.sw+=dt*2;p.rot+=p.sp*dt;p.x+=Math.sin(p.sw)*22*u*dt;p.y+=p.vy*dt;if(p.y>H+20)continue;
-    if(maskAt(p.x,p.y+6*u)>110||occ.has((p.x/cs|0)+','+((p.y/cs|0)+1))){
+  for(const p of P){p.sw+=dt*2;p.x+=Math.sin(p.sw)*(p.k==='grain'?10:18)*u*dt;p.y+=p.vy*dt;if(p.y>H+60*u)continue;
+    if(p.stick&&(maskAt(p.x,p.y+3*u)>110||(p.k==='grain'&&occ.has((p.x/cs|0)+','+((p.y/cs|0)+1))))){
       let best=null,bd=1e9;for(const k in am){const a=am[k],d=(a.x-p.x)**2+(a.y-p.y)**2;if(d<bd){bd=d;best=k}}
-      p.a=best;p.dx=best?p.x-am[best].x:0;p.dy=best?p.y-am[best].y:0;S.push(p);occ.add((p.x/cs|0)+','+(p.y/cs|0));continue}
+      p.a=best;p.dx=best?p.x-am[best].x:0;p.dy=best?p.y-am[best].y:0;S.push(p);
+      if(p.k==='grain'){occ.add((p.x/cs|0)+','+(p.y/cs|0));if(Math.random()<.035)S.push({k:'pile',f:'p-pile.png',w:R(34,70)*u,x:p.x,y:p.y-4*u,a:p.a,dx:p.dx,dy:p.dy-4*u,ph:R(0,6.3)})}
+      continue}
     keep.push(p)}
-  P=keep;if(S.length>700)S.splice(0,S.length-700);
+  P=keep;
+  let g=0,o=0;for(let i=S.length-1;i>=0;i--){if(S[i].k==='grain'){if(++g>1600)S.splice(i,1)}else if(++o>160)S.splice(i,1)}
 }
 function drawStars(c){
-  const t=performance.now()/1000,u=Math.max(W,H)/1280;
-  for(const[list,set] of[[P,0],[S,1]])for(const p of list){
-    const im=IMG[STAR_FILES[p.z]],sw=(im?im.naturalWidth/361*58:50)*p.sz*u*(set?.85+.25*Math.sin(t*4+p.ph):1),sh=im?sw*im.naturalHeight/im.naturalWidth:sw;
-    c.save();c.translate(p.x,p.y);c.rotate(p.z<3?0:p.rot);c.globalCompositeOperation=im?'screen':'lighter';c.drawImage(im||STAR_FALLBACK,-sw/2,-sh/2,sw,sh);c.restore()}
+  const t=performance.now()/1000;
+  const spr=(p,stuck)=>{const im=IMG[p.f];if(!im)return;const tw=PK[p.k]?.tw?(.8+.3*Math.sin(t*5+p.ph)):1,w=p.w*tw,h=w*im.naturalHeight/im.naturalWidth;
+    c.save();c.globalAlpha=PK[p.k]?.a??1;c.translate(p.x,p.y);if(p.rot)c.rotate(p.rot);c.drawImage(im,-w/2,p.k==='pile'?-h*.7:-h/2,w,h);c.restore()};
+  // piles first, then grains, then falling things on top
+  for(const p of S)if(p.k==='pile')spr(p,1);
+  for(const L of[S,P])for(const p of L)if(p.k==='grain'){c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,p.r,0,6.3);c.fill()}
+  for(const p of S)if(p.k!=='pile'&&p.k!=='grain')spr(p,1);
+  for(const p of P)if(p.k!=='grain')spr(p,0);
 }
-
 /* ---------- compose one effect ---------- */
 function drawCell(c,id){
   c.drawImage(fc,0,0,W,H);
@@ -286,7 +301,7 @@ $('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const img=n
 const adj=$('#adj'),LBL={w:['크기',.2,4,.01],x:['좌우',-2,2,.01],y:['상하',-2,2,.01],r:['회전',-45,45,1]};
 function buildAdj(){const id=EFFECTS[cur]?.id,L=CFG[id]||[];$('#adjTitle').textContent=EFFECTS[cur].n+' 위치 조정';
   const box=$('#layers');box.textContent='';
-  if(!L.length){box.textContent=id==='stars'?'별은 assets/star.png, star2.png를 떨어뜨려요. 위치 조정은 없어요.':'';return}
+  if(!L.length){box.textContent=id==='stars'?'별빛은 assets/p-*.png 파티클이 떨어지고 몸에 쌓여요. 위치 조정은 없어요.':'';return}
   L.forEach((l,i)=>{const d=document.createElement('div');d.className='layer';
     const fn=document.createElement('div');fn.className='fn';const b=document.createElement('b');b.textContent=l.file;
     const up=document.createElement('button');up.className='up';up.textContent='PNG 바꿔 보기';
