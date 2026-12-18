@@ -149,7 +149,7 @@ const DEFAULT={
   tree:[{file:'tree-hat.png',anchor:'head',w:1.5,x:0,y:.28,ax:.5,ay:.97,r:0}],
   angel:[{file:'wings.png',anchor:'body',w:2.1,x:0,y:-.2,ax:.5,ay:.3,r:0,behind:true},{file:'halo.png',anchor:'head',w:1.05,x:0,y:-.35,ax:.5,ay:.5,r:0}],
   snow:[{file:'blush.png',anchor:'face',w:1.02,x:0,y:-.1,ax:.5,ay:.45,r:0,blend:'multiply'},{file:'snow-crystals.png',anchor:'face',w:1.02,x:0,y:-.1,ax:.5,ay:.45,r:0,shadow:true}],
-  bow:[{file:'red-bow-flat2.png',anchor:'head',w:2.15,x:.12,y:-.08,ax:.5,ay:.65,r:10}],
+  bow:[{file:'red-bow-ref.png',anchor:'head',w:1.85,x:0,y:.12,ax:.37,ay:.85,r:0}],
   santa:[{file:'santa-hat.png',anchor:'head',w:1.95,x:.06,y:.34,ax:.58,ay:.82,r:0}]
 };
 /* 별빛 파티클: assets/p-*.png. kind별로 떨어지는 속도·크기·몸에 쌓이는지 정해요. */
@@ -176,8 +176,8 @@ const mc=mk(320,180),mx=mc.getContext('2d',{willReadFrequently:true});
 
 /* ---------- config (saved per browser) ---------- */
 let CFG=JSON.parse(JSON.stringify(DEFAULT));
-try{const s=JSON.parse(localStorage.getItem('xb-cfg9')||'null');if(s)for(const k in s)if(CFG[k])s[k].forEach((l,i)=>{if(CFG[k][i]&&CFG[k][i].file===l.file)Object.assign(CFG[k][i],l)})}catch(e){}
-const saveCfg=()=>{try{localStorage.setItem('xb-cfg9',JSON.stringify(CFG))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('xb-cfg10')||'null');if(s)for(const k in s)if(CFG[k])s[k].forEach((l,i)=>{if(CFG[k][i]&&CFG[k][i].file===l.file)Object.assign(CFG[k][i],l)})}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem('xb-cfg10',JSON.stringify(CFG))}catch(e){}};
 
 /* ---------- assets ---------- */
 const IMG={};
