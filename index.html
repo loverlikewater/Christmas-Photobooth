@@ -148,7 +148,7 @@ const DEFAULT={
   muffs:[{file:'earmuffs-2.png',anchor:'head',w:1.9,x:0,y:.58,ax:.5,ay:.72,r:0}],
   tree:[{file:'tree-hat-2.png',anchor:'head',w:1.6,x:0,y:.3,ax:.43,ay:.76,r:0}],
   angel:[{file:'wings.png',anchor:'body',w:2.8,x:0,y:-.2,ax:.5,ay:.3,r:0,behind:true},{file:'halo.png',anchor:'head',w:1.05,x:0,y:-.35,ax:.5,ay:.5,r:0}],
-  snow:[{file:'blush.png',anchor:'face',w:1.2,x:0,y:-.01,ax:.5,ay:.45,r:0,blend:'multiply'},{file:'snow-crystals.png',anchor:'face',w:1.2,x:0,y:-.01,ax:.5,ay:.45,r:0,shadow:true}],
+  snow:[{file:'blush.png',anchor:'face',w:1.2,x:0,y:-.01,ax:.5,ay:.45,r:0,blend:'multiply',sy:1.6},{file:'snow-crystals.png',anchor:'face',w:1.2,x:0,y:-.01,ax:.5,ay:.45,r:0,shadow:true}],
   bow:[{file:'twin-bows.png',anchor:'head',w:1.4,x:0,y:.12,ax:.5,ay:.42,r:0}],
   santa:[{file:'santa-hat.png',anchor:'head',w:1.95,x:.06,y:.34,ax:.58,ay:.82,r:0}]
 };
@@ -175,8 +175,8 @@ const mc=mk(320,180),mx=mc.getContext('2d',{willReadFrequently:true});
 
 /* ---------- config (saved per browser) ---------- */
 let CFG=JSON.parse(JSON.stringify(DEFAULT));
-try{const s=JSON.parse(localStorage.getItem('xb-cfg19')||'null');if(s)for(const k in s)if(CFG[k])s[k].forEach((l,i)=>{if(CFG[k][i]&&CFG[k][i].file===l.file)Object.assign(CFG[k][i],l)})}catch(e){}
-const saveCfg=()=>{try{localStorage.setItem('xb-cfg19',JSON.stringify(CFG))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('xb-cfg20')||'null');if(s)for(const k in s)if(CFG[k])s[k].forEach((l,i)=>{if(CFG[k][i]&&CFG[k][i].file===l.file)Object.assign(CFG[k][i],l)})}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem('xb-cfg20',JSON.stringify(CFG))}catch(e){}};
 
 /* ---------- assets ---------- */
 const IMG={};
@@ -195,7 +195,7 @@ function placeholder(c,w,h,label){c.save();c.setLineDash([w*.04,w*.03]);c.lineWi
   c.setLineDash([]);c.fillStyle='#fff';c.font=`600 ${Math.max(10,w*.07)}px -apple-system,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.scale(-1,1);c.fillText(label,-w/2,h/2);c.restore()}
 function drawLayer(c,L,fr){
   const im=IMG[L.file],ar=im?im.naturalHeight/im.naturalWidth:(L.anchor==='face'?1.25:.75);
-  const w=L.w*fr.u,h=L.anchor==='face'?w*ar*(fr.v/(fr.u*1.2)):w*ar; // face: 얼굴이 길면 세로로 늘어남
+  const w=L.w*fr.u,h=(L.anchor==='face'?w*ar*(fr.v/(fr.u*1.2)):w*ar)*(L.sy||1); // sy: 세로만 늘리기 // face: 얼굴이 길면 세로로 늘어남
   c.save();c.translate(fr.x,fr.y);c.rotate(fr.a+L.r*Math.PI/180);c.translate(L.x*fr.u-L.ax*w,L.y*fr.u-L.ay*h);
   if(L.blend)c.globalCompositeOperation=L.blend;
   if(L.shadow){c.shadowColor='rgba(120,40,60,.35)';c.shadowBlur=w*.004;c.shadowOffsetY=w*.002}
