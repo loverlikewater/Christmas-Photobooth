@@ -79,8 +79,8 @@ button:focus-visible,input:focus-visible{outline:2px solid #6aa8ff;outline-offse
   </div>
 
 <style>
-.strip{height:84px;display:flex;gap:8px;padding:10px 14px;overflow-x:auto;align-items:center;justify-content:safe center}
-.strip:empty::before{content:"오늘의 크리스마스 사진 🎄";color:var(--dim);font-size:13px;margin:auto}
+.strip{height:84px;display:flex;margin-top:4px;gap:8px;padding:10px 14px;overflow-x:auto;align-items:center;justify-content:safe center}
+.strip:empty{display:none}
 .strip button{flex:none;height:62px;padding:0;border:2px solid #fff;border-radius:4px;overflow:hidden;background:#000;box-shadow:0 2px 8px rgba(0,0,0,.15);animation:drop .5s cubic-bezier(.2,1.4,.4,1)}
 .strip button:hover{border-color:var(--red)}
 .strip img{height:100%;display:block}
@@ -268,9 +268,8 @@ function render(){
   if(grid){const gw=W/3,gh=H/3,gap=Math.max(2,W/320);
     EFFECTS.forEach((e,i)=>{const x=i%3*gw,y=(i/3|0)*gh;
       sx.save();sx.beginPath();sx.rect(x+gap/2,y+gap/2,gw-gap,gh-gap);sx.clip();sx.setTransform(-1/3,0,0,1/3,x+gw,y);drawCell(sx,e.id);sx.restore();
-      sx.setTransform(1,0,0,1,0,0);const fs=Math.round(H/34);sx.font=`600 ${fs}px -apple-system,"Apple SD Gothic Neo",sans-serif`;sx.textAlign='center';
-      sx.fillStyle='rgba(0,0,0,.55)';const tw=sx.measureText(e.n).width+fs;sx.beginPath();sx.roundRect(x+gw/2-tw/2,y+gh-fs*1.9,tw,fs*1.5,fs*.75);sx.fill();
-      sx.fillStyle='#fff';sx.fillText(e.n,x+gw/2,y+gh-fs*.82)})}
+      sx.setTransform(1,0,0,1,0,0);const fs=Math.round(H/34)-2;sx.font=`600 ${fs}px -apple-system,"Apple SD Gothic Neo",sans-serif`;sx.textAlign='center';
+      sx.save();sx.shadowColor='rgba(0,0,0,.6)';sx.shadowBlur=fs*.35;sx.shadowOffsetY=fs*.08;sx.fillStyle='#fff';sx.fillText(e.n,x+gw/2,y+gh-fs*.9);sx.restore()})}
   else{sx.setTransform(-1,0,0,1,W,0);drawCell(sx,EFFECTS[cur]?.id||'none')}
 }
 
