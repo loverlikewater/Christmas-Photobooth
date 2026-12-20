@@ -87,7 +87,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #6aa8ff;outline-offse
 .shoot:disabled{opacity:.5}
 .cd{display:none;gap:18px;align-items:center;font-size:28px;font-weight:700;color:#555;height:62px}
 .cd span.on{color:#ff4d40;text-shadow:0 0 14px rgba(255,77,64,.7)}
-.fx{justify-self:end;border:1px solid #111;background:linear-gradient(#4a4a4d,#3a3a3c);border-radius:8px;padding:0 18px;height:36px;font-size:14px}
+.right{justify-self:end;display:flex;gap:8px}.fx{border:1px solid #111;background:linear-gradient(#4a4a4d,#3a3a3c);border-radius:8px;padding:0 18px;height:36px;font-size:14px}
 .fx[aria-pressed=true]{background:linear-gradient(#5d5d61,#4b4b4f);color:#fff}
 .strip{background:#1c1c1e;border-top:1px solid var(--line);height:92px;display:flex;gap:8px;padding:10px 12px;overflow-x:auto;align-items:center}
 .strip:empty::before{content:"찍은 사진이 여기에 모여요";color:#5f5f64;font-size:13px;margin:auto}
@@ -105,7 +105,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #6aa8ff;outline-offse
       <button class="shoot" id="shoot" aria-label="사진 찍기" disabled><svg width="28" height="22" viewBox="0 0 28 22" fill="#fff"><path d="M9 2.5 10.6 0h6.8L19 2.5h5A4 4 0 0 1 28 6.5V18a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V6.5a4 4 0 0 1 4-4h5Z"/><circle cx="14" cy="12" r="5.6" fill="#d42a22"/><circle cx="14" cy="12" r="3.6" fill="#fff"/></svg></button>
       <div class="cd" id="cd"><span>3</span><span>2</span><span>1</span></div>
     </div>
-    <button class="fx" id="fx" aria-pressed="true">효과</button>
+    <div class="right"><button class="fx" id="saveAll" hidden>모두 저장</button><button class="fx" id="fx" aria-pressed="true">효과</button></div>
   </div>
   <div class="strip" id="strip"></div>
 </div>
@@ -346,11 +346,26 @@ async function shoot(){if(shooting)return;shooting=true;grid=false;adj.classList
   out.toBlob(addShot,'image/jpeg',.92);shooting=false}
 $('#shoot').onclick=shoot;
 let open=null;
-function addShot(blob){const url=URL.createObjectURL(blob),s={url,name:`christmas-booth-${Date.now()}.jpg`};const b=document.createElement('button');b.setAttribute('aria-label','찍은 사진 보기');const im=document.createElement('img');im.src=url;im.alt='';b.append(im);b.onclick=()=>{open={s,b};$('#big').src=url;$('#msg').textContent='';$('#modal').classList.add('on')};$('#strip').prepend(b)}
+/* 찍은 사진은 이 브라우저(IndexedDB)에 자동 보관 — 뒤로 가기·새로고침 후에도 다시 떠요 */
+const DB=(()=>{let p=null;const get=()=>p||(p=new Promise((ok,no)=>{try{const r=indexedDB.open('xmas-booth',1);r.onupgradeneeded=()=>r.result.createObjectStore('shots',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}));
+  const tx=async(mode,fn)=>{const d=await get();return new Promise((ok,no)=>{const t=d.transaction('shots',mode),st=t.objectStore('shots');const r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})};
+  return{put:v=>tx('readwrite',st=>st.put(v)).catch(()=>{}),del:id=>tx('readwrite',st=>st.delete(id)).catch(()=>{}),all:()=>tx('readonly',st=>st.getAll()).catch(()=>[])}})();
+function showShot(rec){const url=URL.createObjectURL(rec.blob),s={id:rec.id,url,name:rec.name};allShots.set(rec.id,rec);syncSaveAll();const b=document.createElement('button');b.setAttribute('aria-label','찍은 사진 보기');const im=document.createElement('img');im.src=url;im.alt='';b.append(im);b.onclick=()=>{open={s,b};$('#big').src=url;$('#msg').textContent='';$('#modal').classList.add('on')};$('#strip').prepend(b)}
+const allShots=new Map();
+function syncSaveAll(){$('#saveAll').hidden=!allShots.size;$('#saveAll').textContent=`모두 저장 (${allShots.size})`}
+function addShot(blob){const id=Date.now(),rec={id,blob,name:`christmas-booth-${id}.jpg`};showShot(rec);DB.put(rec)}
+DB.all().then(list=>{(list||[]).sort((a,b)=>a.id-b.id).forEach(showShot)});
 $('#close').onclick=()=>$('#modal').classList.remove('on');
 $('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')};
-$('#del').onclick=()=>{if(open){open.b.remove();URL.revokeObjectURL(open.s.url);$('#modal').classList.remove('on')}};
+$('#del').onclick=()=>{if(open){open.b.remove();URL.revokeObjectURL(open.s.url);DB.del(open.s.id);allShots.delete(open.s.id);syncSaveAll();$('#modal').classList.remove('on')}};
 $('#save').onclick=()=>{if(!open)return;const a=document.createElement('a');a.href=open.s.url;a.download=open.s.name;document.body.appendChild(a);a.click();a.remove();$('#msg').textContent='저장이 안 되면 사진을 길게 눌러 저장하세요'};
+/* 모두 저장: 폰은 공유 시트(이미지 N장 저장), 컴퓨터는 zip 한 개로 받기 */
+$('#saveAll').onclick=async()=>{const list=[...allShots.values()].sort((a,b)=>a.id-b.id);if(!list.length)return;
+  const files=list.map(r=>new File([r.blob],r.name,{type:'image/jpeg'}));
+  if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files});return}catch(e){if(e.name==='AbortError')return}}
+  try{if(!window.JSZip)await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');const z=new JSZip();list.forEach(r=>z.file(r.name,r.blob));const zb=await z.generateAsync({type:'blob'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(zb);a.download=`christmas-booth-${list.length}.zip`;document.body.appendChild(a);a.click();a.remove()}
+  catch(e){for(const r of list){const a=document.createElement('a');a.href=URL.createObjectURL(r.blob);a.download=r.name;document.body.appendChild(a);a.click();a.remove();await wait(300)}}};
 requestAnimationFrame(render);
 }
 </script>
