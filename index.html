@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Christmas Booth</title>
-<meta name="claude:search" content="A Mac Photo Booth style camera app with nine Christmas effects that place photo cutout props on your face and body: bunny hood, red knit balaclava, golden stars that pile up on you, fur earmuffs, tree hat, angel halo and wings, blush with snowy freckles, small red bows and a Santa hat. Pick from a live three-by-three grid, tune each prop's size and position, and take single or four-shot photos.">
+<meta name="claude:search" content="A Mac Photo Booth style camera app with nine Christmas effects that place photo cutout props on your face and body: bunny hood, red knit balaclava, golden stars that pile up on you, fur earmuffs, tree hat, angel halo and wings, blush with snowy freckles, small red bows and a Santa hat. Opens straight into a live three-by-three camera grid, tune each prop's size and position, and take single or four-shot photos.">
 <style>
 :root{color-scheme:dark;--win:#2a2a2c;--line:#1a1a1a;--ink:#ececec;--dim:#9a9a9f;--red:#e8403a}
 *{box-sizing:border-box;min-width:0}
@@ -49,14 +49,10 @@ button:focus-visible,input:focus-visible{outline:2px solid #6aa8ff;outline-offse
     <div class="flash" id="flash"></div>
     <div class="start" id="start">
       <h1>Christmas Booth</h1>
-      <p>얼굴과 몸을 인식해 크리스마스 소품을 씌워 주는 포토부스예요.</p>
-      <div class="row">
-        <button class="btn pri" id="camBtn">카메라 켜기</button>
-        <button class="btn sec" id="upBtn">사진 불러오기</button>
-      </div>
+      <p id="startMsg">카메라를 켜는 중이에요…</p>
+      <div class="row"><button class="btn pri" id="camBtn" hidden>카메라 다시 켜기</button></div>
       <div class="note" id="note"></div>
       <div class="prog" id="prog"></div>
-      <input type="file" id="file" accept="image/*" hidden>
     </div>
 
 <style>
@@ -294,17 +290,14 @@ function onRes(r){
 function setSize(w,h){const k=Math.min(1,1280/Math.max(w,h));W=Math.round(w*k);H=Math.round(h*k);for(const c of[stage,fc,pc]){c.width=W;c.height=H}mc.width=Math.round(W/4);mc.height=Math.round(H/4);P=[];S=[];face=null;pose=null}
 async function pump(){if(!isVideo)return;if(!busy&&src.readyState>=2){busy=true;try{await holistic.send({image:src})}catch(e){}busy=false}requestAnimationFrame(pump)}
 function go(){ready=true;$('#start').style.display='none';$('#shoot').disabled=false;syncUI()}
-$('#camBtn').onclick=async()=>{note.textContent='';let stream;
+async function startCam(){note.textContent='';$('#camBtn').hidden=true;$('#startMsg').textContent='카메라를 켜는 중이에요…';let stream;
   try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'},audio:false})}
-  catch(e){note.textContent='카메라를 켤 수 없어요. 주소창 왼쪽 아이콘에서 카메라 권한을 허용했는지 확인해 주세요.';return}
-  try{await initModel()}catch(e){prog.textContent='인식 모델을 불러오지 못했어요: '+(e.message||e);return}
+  catch(e){note.textContent='카메라를 켤 수 없어요. 주소창 왼쪽 아이콘에서 카메라 권한을 허용한 뒤 다시 켜 주세요.';$('#camBtn').hidden=false;$('#startMsg').textContent='';return}
+  try{await initModel()}catch(e){prog.textContent='인식 모델을 불러오지 못했어요: '+(e.message||e);$('#camBtn').hidden=false;return}
   const v=document.createElement('video');v.playsInline=true;v.muted=true;v.srcObject=stream;await v.play();
-  setSize(v.videoWidth,v.videoHeight);src=v;isVideo=true;pump();go()};
-$('#upBtn').onclick=()=>$('#file').click();
-$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.src=URL.createObjectURL(f);await img.decode();
-  try{await initModel()}catch(err){prog.textContent='인식 모델을 불러오지 못했어요: '+(err.message||err);return}
-  setSize(img.naturalWidth,img.naturalHeight);const c=mk(W,H);c.getContext('2d').drawImage(img,0,0,W,H);isVideo=false;src=c;prog.textContent='얼굴과 몸 찾는 중…';
-  for(let i=0;i<3;i++)await holistic.send({image:c});if(!face)note.textContent='얼굴을 찾지 못했어요.';go()};
+  setSize(v.videoWidth,v.videoHeight);src=v;isVideo=true;pump();go()}
+$('#camBtn').onclick=startCam;startCam();
+
 
 /* ---------- position tuning panel ---------- */
 const adj=$('#adj'),LBL={w:['크기',.2,4,.01],x:['좌우',-2,2,.01],y:['상하',-2,2,.01],r:['회전',-45,45,1]};
