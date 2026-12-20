@@ -142,11 +142,11 @@ button:focus-visible,input:focus-visible{outline:2px solid #6aa8ff;outline-offse
    behind:true 이면 사람 뒤에 그림 (날개)
    ===================================================================== */
 const DEFAULT={
-  bunny:[{file:'bunny-hood-3.png',anchor:'face',w:2.25,x:0,y:0,ax:.487,ay:.703,r:0}],
-  hood:[{file:'balaclava.png',anchor:'face',w:1.95,x:0,y:0,ax:.493,ay:.441,r:0}],
+  bunny:[{file:'bunny-hood-4.png',anchor:'face',w:2.14,x:0,y:0,ax:.486,ay:.7,r:0}],
+  hood:[{file:'balaclava-2.png',anchor:'face',w:1.6,x:0,y:0,ax:.495,ay:.46,r:0}],
   stars:[],
   muffs:[{file:'earmuffs-2.png',anchor:'head',w:1.9,x:0,y:.58,ax:.5,ay:.72,r:0}],
-  tree:[{file:'tree-hat.png',anchor:'head',w:1.5,x:0,y:.28,ax:.5,ay:.97,r:0}],
+  tree:[{file:'tree-hat-2.png',anchor:'head',w:1.6,x:0,y:.3,ax:.43,ay:.76,r:0}],
   angel:[{file:'wings.png',anchor:'body',w:2.8,x:0,y:-.2,ax:.5,ay:.3,r:0,behind:true},{file:'halo.png',anchor:'head',w:1.05,x:0,y:-.35,ax:.5,ay:.5,r:0}],
   snow:[{file:'blush.png',anchor:'face',w:1.2,x:0,y:-.01,ax:.5,ay:.45,r:0,blend:'multiply'},{file:'snow-crystals.png',anchor:'face',w:1.2,x:0,y:-.01,ax:.5,ay:.45,r:0,shadow:true}],
   bow:[{file:'twin-bows.png',anchor:'head',w:1.4,x:0,y:.12,ax:.5,ay:.42,r:0}],
@@ -160,7 +160,7 @@ const PK={
   grain:{rate:110,vy:[210,350],r:[1.1,2.6],stick:1}
 };
 const GOLD=['#f3d27a','#e9c25c','#fbe6a8','#d9ae4a','#fff3cf'];
-const EFFECTS=[{id:'bunny',n:'토끼 모자'},{id:'hood',n:'바라클라바'},{id:'stars',n:'별빛 쌓이기'},{id:'muffs',n:'털 귀마개'},{id:'tree',n:'트리 털모자'},{id:'angel',n:'천사 링과 날개'},{id:'snow',n:'눈꽃 주근깨'},{id:'bow',n:'빨간 리본'},{id:'santa',n:'산타 모자'}];
+const EFFECTS=[{id:'bunny',n:'토끼 모자'},{id:'hood',n:'바라클라바'},{id:'stars',n:'별빛 쌓이기'},{id:'muffs',n:'털 귀마개'},{id:'tree',n:'별 털모자'},{id:'angel',n:'천사 링과 날개'},{id:'snow',n:'눈꽃 주근깨'},{id:'bow',n:'빨간 리본'},{id:'santa',n:'산타 모자'}];
 
 const $=s=>document.querySelector(s);
 const stage=$('#stage'),sx=stage.getContext('2d');
@@ -175,8 +175,8 @@ const mc=mk(320,180),mx=mc.getContext('2d',{willReadFrequently:true});
 
 /* ---------- config (saved per browser) ---------- */
 let CFG=JSON.parse(JSON.stringify(DEFAULT));
-try{const s=JSON.parse(localStorage.getItem('xb-cfg17')||'null');if(s)for(const k in s)if(CFG[k])s[k].forEach((l,i)=>{if(CFG[k][i]&&CFG[k][i].file===l.file)Object.assign(CFG[k][i],l)})}catch(e){}
-const saveCfg=()=>{try{localStorage.setItem('xb-cfg17',JSON.stringify(CFG))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('xb-cfg18')||'null');if(s)for(const k in s)if(CFG[k])s[k].forEach((l,i)=>{if(CFG[k][i]&&CFG[k][i].file===l.file)Object.assign(CFG[k][i],l)})}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem('xb-cfg18',JSON.stringify(CFG))}catch(e){}};
 
 /* ---------- assets ---------- */
 const IMG={};
