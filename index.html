@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Christmas Booth</title>
-<meta name="claude:search" content="A Mac Photo Booth style camera app with nine Christmas effects that place photo cutout props on your face and body: bunny hood, red knit balaclava, golden stars that pile up on you, fur earmuffs, tree hat and costume, angel halo and wings, blush with snowy freckles, a big red bow and a Santa hat. Pick from a live three-by-three grid, tune each prop's size and position, and take single or four-shot photos.">
+<meta name="claude:search" content="A Mac Photo Booth style camera app with nine Christmas effects that place photo cutout props on your face and body: bunny hood, red knit balaclava, golden stars that pile up on you, fur earmuffs, tree hat, angel halo and wings, blush with snowy freckles, small red bows and a Santa hat. Pick from a live three-by-three grid, tune each prop's size and position, and take single or four-shot photos.">
 <style>
 :root{color-scheme:dark;--win:#2a2a2c;--line:#1a1a1a;--ink:#ececec;--dim:#9a9a9f;--red:#e8403a}
 *{box-sizing:border-box;min-width:0}
@@ -142,13 +142,13 @@ button:focus-visible,input:focus-visible{outline:2px solid #6aa8ff;outline-offse
    behind:true 이면 사람 뒤에 그림 (날개)
    ===================================================================== */
 const DEFAULT={
-  bunny:[{file:'bunny-hood-2.png',anchor:'face',w:2.25,x:0,y:0,ax:.487,ay:.703,r:0}],
+  bunny:[{file:'bunny-hood-3.png',anchor:'face',w:2.25,x:0,y:0,ax:.487,ay:.703,r:0}],
   hood:[{file:'balaclava.png',anchor:'face',w:1.95,x:0,y:0,ax:.493,ay:.441,r:0}],
   stars:[],
-  muffs:[{file:'earmuffs-2.png',anchor:'head',w:1.9,x:0,y:.38,ax:.5,ay:.72,r:0}],
+  muffs:[{file:'earmuffs-2.png',anchor:'head',w:1.9,x:0,y:.58,ax:.5,ay:.72,r:0}],
   tree:[{file:'tree-hat.png',anchor:'head',w:1.5,x:0,y:.28,ax:.5,ay:.97,r:0}],
   angel:[{file:'wings.png',anchor:'body',w:2.8,x:0,y:-.2,ax:.5,ay:.3,r:0,behind:true},{file:'halo.png',anchor:'head',w:1.05,x:0,y:-.35,ax:.5,ay:.5,r:0}],
-  snow:[{file:'blush.png',anchor:'face',w:1.02,x:0,y:-.1,ax:.5,ay:.45,r:0,blend:'multiply'},{file:'snow-crystals.png',anchor:'face',w:1.02,x:0,y:-.1,ax:.5,ay:.45,r:0,shadow:true}],
+  snow:[{file:'blush.png',anchor:'face',w:1.2,x:0,y:-.01,ax:.5,ay:.45,r:0,blend:'multiply'},{file:'snow-crystals.png',anchor:'face',w:1.2,x:0,y:-.01,ax:.5,ay:.45,r:0,shadow:true}],
   bow:[{file:'twin-bows.png',anchor:'head',w:1.4,x:0,y:.12,ax:.5,ay:.42,r:0}],
   santa:[{file:'santa-hat.png',anchor:'head',w:1.95,x:.06,y:.34,ax:.58,ay:.82,r:0}]
 };
@@ -156,8 +156,7 @@ const DEFAULT={
 const PK={
   star:{files:['p-star1.png','p-star2.png','p-star3.png','p-trio.png'],rate:3.2,vy:[80,150],w:[26,60],stick:.55,tw:1},
   burst:{files:['p-burst1.png','p-burst2.png'],rate:1.6,vy:[70,130],w:[30,58],stick:.4,tw:1},
-  dots:{files:['p-dots.png'],rate:1.1,vy:[150,210],w:[90,140],stick:0},
-  rain:{files:['p-rain.png'],rate:2.2,vy:[420,560],w:[110,170],stick:0,a:.8},
+  rain:{files:['p-rain1.png','p-rain2.png','p-rain3.png'],rate:4.5,vy:[380,520],w:[34,52],stick:0,a:.85},
   grain:{rate:110,vy:[210,350],r:[1.1,2.6],stick:1}
 };
 const GOLD=['#f3d27a','#e9c25c','#fbe6a8','#d9ae4a','#fff3cf'];
@@ -176,14 +175,14 @@ const mc=mk(320,180),mx=mc.getContext('2d',{willReadFrequently:true});
 
 /* ---------- config (saved per browser) ---------- */
 let CFG=JSON.parse(JSON.stringify(DEFAULT));
-try{const s=JSON.parse(localStorage.getItem('xb-cfg15')||'null');if(s)for(const k in s)if(CFG[k])s[k].forEach((l,i)=>{if(CFG[k][i]&&CFG[k][i].file===l.file)Object.assign(CFG[k][i],l)})}catch(e){}
-const saveCfg=()=>{try{localStorage.setItem('xb-cfg15',JSON.stringify(CFG))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('xb-cfg17')||'null');if(s)for(const k in s)if(CFG[k])s[k].forEach((l,i)=>{if(CFG[k][i]&&CFG[k][i].file===l.file)Object.assign(CFG[k][i],l)})}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem('xb-cfg17',JSON.stringify(CFG))}catch(e){}};
 
 /* ---------- assets ---------- */
 const IMG={};
 function loadImg(file,url){const im=new Image();im.onload=()=>{IMG[file]=im};im.src=url||('assets/'+file+'?v=13');}
 for(const k in DEFAULT)DEFAULT[k].forEach(l=>loadImg(l.file));
-for(const k in PK)(PK[k].files||[]).forEach(f=>loadImg(f));loadImg('p-pile.png');
+for(const k in PK)(PK[k].files||[]).forEach(f=>loadImg(f));
 
 /* ---------- anchors ---------- */
 function headF(){if(!face)return null;const a=face[234],b=face[454],t=face[10],c=face[152];const w=Math.hypot(b.x-a.x,b.y-a.y);return{x:t.x,y:t.y,a:Math.atan2(b.y-a.y,b.x-a.x),u:w,v:w,cx:(t.x+c.x)/2,cy:(t.y+c.y)/2,fh:Math.hypot(c.x-t.x,c.y-t.y)}}
@@ -223,7 +222,7 @@ function stepStars(){
     if(p.stick&&(maskAt(p.x,p.y+3*u)>110||(p.k==='grain'&&occ.has((p.x/cs|0)+','+((p.y/cs|0)+1))))){
       let best=null,bd=1e9;for(const k in am){const a=am[k],d=(a.x-p.x)**2+(a.y-p.y)**2;if(d<bd){bd=d;best=k}}
       p.a=best;p.dx=best?p.x-am[best].x:0;p.dy=best?p.y-am[best].y:0;S.push(p);
-      if(p.k==='grain'){occ.add((p.x/cs|0)+','+(p.y/cs|0));if(Math.random()<.035)S.push({k:'pile',f:'p-pile.png',w:R(34,70)*u,x:p.x,y:p.y-4*u,a:p.a,dx:p.dx,dy:p.dy-4*u,ph:R(0,6.3)})}
+      if(p.k==='grain')occ.add((p.x/cs|0)+','+(p.y/cs|0));
       continue}
     keep.push(p)}
   P=keep;
@@ -232,11 +231,10 @@ function stepStars(){
 function drawStars(c){
   const t=performance.now()/1000;
   const spr=(p,stuck)=>{const im=IMG[p.f];if(!im)return;const tw=PK[p.k]?.tw?(.8+.3*Math.sin(t*5+p.ph)):1,w=p.w*tw,h=w*im.naturalHeight/im.naturalWidth;
-    c.save();c.globalAlpha=PK[p.k]?.a??1;c.translate(p.x,p.y);if(p.rot)c.rotate(p.rot);c.drawImage(im,-w/2,p.k==='pile'?-h*.7:-h/2,w,h);c.restore()};
-  // piles first, then grains, then falling things on top
-  for(const p of S)if(p.k==='pile')spr(p,1);
+    c.save();c.globalAlpha=PK[p.k]?.a??1;c.translate(p.x,p.y);if(p.rot)c.rotate(p.rot);c.drawImage(im,-w/2,-h/2,w,h);c.restore()};
+  // grains first, then stars, then falling things on top
   for(const L of[S,P])for(const p of L)if(p.k==='grain'){c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,p.r,0,6.3);c.fill()}
-  for(const p of S)if(p.k!=='pile'&&p.k!=='grain')spr(p,1);
+  for(const p of S)if(p.k!=='grain')spr(p,1);
   for(const p of P)if(p.k!=='grain')spr(p,0);
 }
 /* ---------- compose one effect ---------- */
