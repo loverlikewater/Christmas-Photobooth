@@ -150,9 +150,8 @@ const DEFAULT={
 };
 /* 별빛 파티클: assets/p-*.png. kind별로 떨어지는 속도·크기·몸에 쌓이는지 정해요. */
 const PK={
-  star:{files:['p-star1.png','p-star2.png','p-star3.png','p-trio.png'],rate:3.2,vy:[80,150],w:[26,60],stick:.55,tw:1},
-  burst:{files:['p-burst1.png','p-burst2.png'],rate:1.6,vy:[70,130],w:[30,58],stick:.4,tw:1},
-  rain:{files:['p-rain1.png','p-rain2.png','p-rain3.png'],rate:4.5,vy:[380,520],w:[34,52],stick:0,a:.85},
+  star:{files:['p-star1.png','p-star2.png','p-star3.png','p-trio.png'],rate:3.2,vy:[80,150],w:[26,60],stick:.55},
+  burst:{files:['p-burst1.png','p-burst2.png'],rate:1.6,vy:[70,130],w:[30,58],stick:.4},
   grain:{rate:110,vy:[210,350],r:[1.1,2.6],stick:1}
 };
 const GOLD=['#f3d27a','#e9c25c','#fbe6a8','#d9ae4a','#fff3cf'];
@@ -184,7 +183,7 @@ for(const k in PK)(PK[k].files||[]).forEach(f=>loadImg(f));
 function headF(){if(!face)return null;const a=face[234],b=face[454],t=face[10],c=face[152];const w=Math.hypot(b.x-a.x,b.y-a.y);return{x:t.x,y:t.y,a:Math.atan2(b.y-a.y,b.x-a.x),u:w,v:w,cx:(t.x+c.x)/2,cy:(t.y+c.y)/2,fh:Math.hypot(c.x-t.x,c.y-t.y)}}
 function faceF(F){return F&&{x:F.cx,y:F.cy,a:F.a,u:F.u,v:F.fh*1.0}}
 function bodyF(F){
-  if(pose&&pose[11].v>.35&&pose[12].v>.35){const a=pose[12],b=pose[11],w=Math.hypot(b.x-a.x,b.y-a.y);return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,a:Math.atan2(b.y-a.y,b.x-a.x),u:w,v:w}}
+  if(pose&&pose[11].v>.5&&pose[12].v>.5&&(!face||(pose[11].y+pose[12].y)/2>face[152].y)){const a=pose[12],b=pose[11],w=Math.hypot(b.x-a.x,b.y-a.y);return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,a:Math.atan2(b.y-a.y,b.x-a.x),u:w,v:w}}
   if(F){const ch=face[152];return{x:ch.x-Math.sin(F.a)*F.u*.6,y:ch.y+Math.cos(F.a)*F.u*.6,a:F.a,u:F.u*1.9,v:F.u*1.9}}
   return null}
 function placeholder(c,w,h,label){c.save();c.setLineDash([w*.04,w*.03]);c.lineWidth=Math.max(2,w*.008);c.strokeStyle='rgba(255,255,255,.75)';c.fillStyle='rgba(232,64,58,.18)';c.fillRect(0,0,w,h);c.strokeRect(0,0,w,h);
@@ -203,6 +202,16 @@ function drawLayer(c,L,fr){
 /* ---------- stars that fall and pile up on head, shoulders, arms ---------- */
 let P=[],S=[],lastT=performance.now(),BASE=null;
 const ANCH=[0,2,5,7,8,11,12,13,14,15,16];
+/* 몸 윗선: 얼굴(머리카락 포함 타원) + 어깨선. 별은 이 선에 닿으면 멈춰요 */
+function bodySurface(){
+  const F=headF();if(!F)return null;const B=bodyF(F);
+  const c=face[10],cx=F.cx,top=c.y-F.u*.32,cy=F.cy-F.u*.05,ry=cy-top,rx=F.u*.66;
+  let pts=null;
+  if(B){const sw=B.u,ca=Math.cos(B.a),sa=Math.sin(B.a),P2=(dx,dy)=>({x:B.x+dx*sw*ca-dy*sw*sa,y:B.y+dx*sw*sa+dy*sw*ca});
+    pts=[P2(-.85,.55),P2(-.55,.08),P2(-.5,0),P2(-.2,-.1),P2(.2,-.1),P2(.5,0),P2(.55,.08),P2(.85,.55)];}
+  return x=>{let y=1e9;const t=(x-cx)/rx;if(t>-1&&t<1)y=cy-ry*Math.sqrt(1-t*t);
+    if(pts)for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];const lo=Math.min(a.x,b.x),hi=Math.max(a.x,b.x);if(x>=lo&&x<=hi&&hi>lo){const yy=a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x);if(yy<y)y=yy}}
+    return y}}
 function anchors(){const m={};if(pose)for(const i of ANCH)if(pose[i].v>.5)m['p'+i]=pose[i];if(face)for(const i of[10,234,454])m['f'+i]=face[i];return m}
 function maskAt(x,y){if(!maskData)return 0;const X=x/W*mc.width|0,Y=y/H*mc.height|0;if(X<0||Y<0||X>=mc.width||Y>=mc.height)return 0;return maskData[(Y*mc.width+X)*4+3]}
 function stepStars(){
@@ -210,12 +219,12 @@ function stepStars(){
   for(const k in PK){const d=PK[k];let n=d.rate*dt;while(n>0){if(Math.random()<n){
     const p={k,x:R(-20,W+20),y:-30*u,vy:R(...d.vy)*u,sw:R(0,6.3),ph:R(0,6.3)};
     if(k==='grain'){p.r=R(...d.r)*u;p.col=GOLD[Math.random()*GOLD.length|0]}else{p.f=d.files[Math.random()*d.files.length|0];p.w=R(...d.w)*u;p.rot=k==='star'||k==='burst'?R(-.25,.25):0}
-    p.stick=Math.random()<d.stick;if(k==='rain')p.y=-p.w*1.2;P.push(p)}n-=1}}
+    p.stick=Math.random()<d.stick;P.push(p)}n-=1}}
   const cs=Math.max(3,W/160),occ=new Set();
   for(const s of S){const a=am[s.a];if(a){s.x=a.x+s.dx;s.y=a.y+s.dy}if(s.k==='grain')occ.add((s.x/cs|0)+','+(s.y/cs|0))}
-  const keep=[];
+  const keep=[],surf=bodySurface();
   for(const p of P){p.sw+=dt*2;p.x+=Math.sin(p.sw)*(p.k==='grain'?10:18)*u*dt;p.y+=p.vy*dt;if(p.y>H+60*u)continue;
-    if(p.stick&&(maskAt(p.x,p.y+3*u)>110||(p.k==='grain'&&occ.has((p.x/cs|0)+','+((p.y/cs|0)+1))))){
+    if(p.stick&&((surf&&p.y>=surf(p.x))||(p.k==='grain'&&occ.has((p.x/cs|0)+','+((p.y/cs|0)+1))))){
       let best=null,bd=1e9;for(const k in am){const a=am[k],d=(a.x-p.x)**2+(a.y-p.y)**2;if(d<bd){bd=d;best=k}}
       p.a=best;p.dx=best?p.x-am[best].x:0;p.dy=best?p.y-am[best].y:0;S.push(p);
       if(p.k==='grain')occ.add((p.x/cs|0)+','+(p.y/cs|0));
@@ -226,7 +235,7 @@ function stepStars(){
 }
 function drawStars(c){
   const t=performance.now()/1000;
-  const spr=(p,stuck)=>{const im=IMG[p.f];if(!im)return;const tw=PK[p.k]?.tw?(.8+.3*Math.sin(t*5+p.ph)):1,w=p.w*tw,h=w*im.naturalHeight/im.naturalWidth;
+  const spr=(p,stuck)=>{const im=IMG[p.f];if(!im)return;const w=p.w,h=w*im.naturalHeight/im.naturalWidth;
     c.save();c.globalAlpha=PK[p.k]?.a??1;c.translate(p.x,p.y);if(p.rot)c.rotate(p.rot);c.drawImage(im,-w/2,-h/2,w,h);c.restore()};
   // grains first, then stars, then falling things on top
   for(const L of[S,P])for(const p of L)if(p.k==='grain'){c.fillStyle=p.col;c.beginPath();c.arc(p.x,p.y,p.r,0,6.3);c.fill()}
