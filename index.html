@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Christmas Booth</title>
-<meta name="claude:search" content="A Mac Photo Booth style camera app with nine Christmas effects that place photo cutout props on your face and body: bunny hood, red knit balaclava, golden stars that pile up on you, fur earmuffs, tree hat, angel halo and wings, blush with snowy freckles, small red bows and a Santa hat. Opens straight into a live three-by-three camera grid, tune each prop's size and position, and take single or four-shot photos.">
+<meta name="claude:search" content="A light, Mac Photo Booth style camera app with nine Christmas effects that place photo cutout props on everyone in the frame: bunny hood, red knit bonnet, golden stars that pile up on you, fur earmuffs, star knit hat, angel halo and wings, blush with snowy freckles, small red bows and a Santa hat. Opens straight into a live three-by-three camera grid, recognises up to four faces, and takes single or four-shot photos that stay saved in the browser.">
 <style>
-:root{color-scheme:dark;--win:#2a2a2c;--line:#1a1a1a;--ink:#ececec;--dim:#9a9a9f;--red:#e8403a}
+:root{color-scheme:light;--win:#f8f4f2;--bar:#f1ecea;--line:#e4dedb;--ink:#2b2b2b;--dim:#8d8784;--red:#e8513f}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#151517;color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;overflow:hidden;display:grid;place-items:center}
+body{margin:0;background:#e6e2df;color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;overflow:hidden;display:grid;place-items:center}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid #6aa8ff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -17,28 +17,28 @@ button:focus-visible,input:focus-visible{outline:2px solid #6aa8ff;outline-offse
 </head>
 <body>
 <style>
-.win{width:min(1100px,100vw);height:min(820px,100dvh);background:var(--win);border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px #000;display:grid;grid-template-rows:38px 1fr auto auto;overflow:hidden}
+.win{width:min(1180px,100vw);height:min(860px,100dvh);background:var(--win);border-radius:12px;box-shadow:0 24px 70px rgba(60,40,30,.25),0 0 0 1px rgba(0,0,0,.08);display:grid;grid-template-rows:34px 1fr auto auto;overflow:hidden}
 @media(max-width:700px){.win{border-radius:0;height:100dvh}}
-.title{display:flex;align-items:center;background:linear-gradient(#3b3b3d,#2e2e30);border-bottom:1px solid var(--line);padding:0 12px;position:relative}
-.lights{display:flex;gap:8px}.lights i{width:12px;height:12px;border-radius:50%;display:block}
+.title{display:flex;align-items:center;padding:0 12px;position:relative}
+.lights{display:flex;gap:7px}.lights i{width:11px;height:11px;border-radius:50%;display:block}
 .lights i:nth-child(1){background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
-.title b{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:600;color:#cfcfd2;pointer-events:none}
-.view{position:relative;background:#000;overflow:hidden}
+.title b{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:600;color:#6f6a67;pointer-events:none}
+.view{position:relative;background:var(--win);overflow:hidden;margin:0 14px;border-radius:4px}
 #stage{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #stage.pick{cursor:pointer}
-.chip{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(20,20,22,.72);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:5px 6px 5px 14px;display:none;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
-.chip button{background:rgba(255,255,255,.12);border:0;border-radius:14px;height:28px;padding:0 10px;font-size:12px}
+.chip{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.85);backdrop-filter:blur(10px);border:1px solid rgba(0,0,0,.06);border-radius:20px;padding:5px 6px 5px 14px;display:none;align-items:center;gap:6px;font-size:13px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.chip button{background:rgba(0,0,0,.06);border:0;border-radius:14px;height:28px;padding:0 10px;font-size:12px}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .flash.on{animation:fl .6s ease-out}
 @keyframes fl{0%{opacity:1}100%{opacity:0}}
-.start{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 40%,#3a0d10 0%,#120405 60%,#000 100%)}
-.start h1{margin:0;font-size:clamp(30px,6vw,46px);line-height:1.05;font-weight:700}
-.start p{margin:0;color:#c9b7b7;max-width:34em}
+.start{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:24px;background:#f3eeec;color:var(--ink)}
+.start h1{margin:0;font-size:clamp(26px,5vw,38px);line-height:1.05;font-weight:700}
+.start p{margin:0;color:var(--dim)}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .btn{border:0;border-radius:10px;padding:12px 20px;min-height:44px;font-weight:600;font-size:15px}
 .btn.pri{background:var(--red);color:#fff}
-.btn.sec{background:rgba(255,255,255,.12)}
-.note{font-size:13px;color:#e7b4a0;max-width:32em}
+.btn.sec{background:#fff;border:1px solid var(--line)}
+.note{font-size:13px;color:#b5523f;max-width:32em}
 .prog{font-size:13px;color:var(--dim);min-height:1.2em}
 </style>
 <div class="win">
@@ -56,16 +56,16 @@ button:focus-visible,input:focus-visible{outline:2px solid #6aa8ff;outline-offse
     </div>
 
 <style>
-.adj{position:absolute;right:12px;top:56px;width:min(300px,calc(100% - 24px));max-height:calc(100% - 68px);overflow:auto;background:rgba(24,24,26,.92);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;display:none;font-size:13px}
+.adj{position:absolute;right:12px;top:56px;width:min(300px,calc(100% - 24px));max-height:calc(100% - 68px);overflow:auto;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:12px;padding:12px;display:none;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
 .adj.on{display:block}
 .adj h3{margin:0 0 4px;font-size:14px}
-.layer{border-top:1px solid rgba(255,255,255,.08);padding-top:10px;margin-top:10px}
+.layer{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
 .layer .fn{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--dim);margin-bottom:6px}
 .layer .fn b{color:var(--ink);font-weight:600}
 .layer label{display:grid;grid-template-columns:3.2em 1fr 3.4em;align-items:center;gap:8px;margin:4px 0}
 .layer input[type=range]{width:100%;accent-color:var(--red)}
 .layer output{text-align:end;font-variant-numeric:tabular-nums;color:var(--dim)}
-.up{background:rgba(255,255,255,.12);border:0;border-radius:8px;padding:6px 10px;font-size:12px}
+.up{background:#f1ecea;border:0;border-radius:8px;padding:6px 10px;font-size:12px}
 .adj .row{justify-content:flex-start;margin-top:12px}
 .adj .btn{padding:8px 12px;min-height:36px;font-size:13px}
 .adj .msg{color:var(--dim);margin-top:6px;min-height:1.2em}
@@ -79,43 +79,44 @@ button:focus-visible,input:focus-visible{outline:2px solid #6aa8ff;outline-offse
   </div>
 
 <style>
-.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:linear-gradient(#38383a,#2c2c2e);border-top:1px solid var(--line);padding:10px 14px;gap:10px}
-.seg{display:flex;background:#1f1f21;border-radius:8px;padding:2px;justify-self:start;border:1px solid #111}
-.seg button{background:none;border:0;border-radius:6px;width:44px;height:36px;display:grid;place-items:center;color:var(--dim)}
-.seg button[aria-pressed=true]{background:#4a4a4d;color:#fff}
-.shoot{width:62px;height:62px;border-radius:50%;border:0;background:radial-gradient(circle at 50% 35%,#ff6a5f,#d42a22 70%);box-shadow:0 0 0 3px #1c1c1e,0 0 0 4px #555,inset 0 -3px 6px rgba(0,0,0,.3);display:grid;place-items:center}
-.shoot:disabled{opacity:.5}
-.cd{display:none;gap:18px;align-items:center;font-size:28px;font-weight:700;color:#555;height:62px}
-.cd span.on{color:#ff4d40;text-shadow:0 0 14px rgba(255,77,64,.7)}
-.right{justify-self:end;display:flex;gap:8px}.fx{border:1px solid #111;background:linear-gradient(#4a4a4d,#3a3a3c);border-radius:8px;padding:0 18px;height:36px;font-size:14px}
-.fx[aria-pressed=true]{background:linear-gradient(#5d5d61,#4b4b4f);color:#fff}
-.strip{background:#1c1c1e;border-top:1px solid var(--line);height:92px;display:flex;gap:8px;padding:10px 12px;overflow-x:auto;align-items:center}
-.strip:empty::before{content:"찍은 사진이 여기에 모여요";color:#5f5f64;font-size:13px;margin:auto}
-.strip button{flex:none;height:72px;padding:0;border:2px solid transparent;border-radius:6px;overflow:hidden;background:#000;animation:drop .5s cubic-bezier(.2,1.4,.4,1)}
-.strip button:hover{border-color:#6aa8ff}
+.strip{height:84px;display:flex;gap:8px;padding:10px 14px;overflow-x:auto;align-items:center;justify-content:safe center}
+.strip:empty::before{content:"오늘의 크리스마스 사진 🎄";color:var(--dim);font-size:13px;margin:auto}
+.strip button{flex:none;height:62px;padding:0;border:2px solid #fff;border-radius:4px;overflow:hidden;background:#000;box-shadow:0 2px 8px rgba(0,0,0,.15);animation:drop .5s cubic-bezier(.2,1.4,.4,1)}
+.strip button:hover{border-color:var(--red)}
 .strip img{height:100%;display:block}
-@keyframes drop{from{transform:translateY(-40px);opacity:0}}
+@keyframes drop{from{transform:translateY(-30px);opacity:0}}
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:var(--bar);border-top:1px solid var(--line);padding:10px 14px;gap:10px}
+.seg{display:flex;background:#fff;border-radius:8px;padding:2px;justify-self:start;border:1px solid var(--line)}
+.seg button{background:none;border:0;border-radius:6px;width:40px;height:32px;display:grid;place-items:center;color:#8a8481}
+.seg button[aria-pressed=true]{background:#ebe5e2;color:#3a3532}
+.shoot{width:48px;height:48px;border-radius:50%;border:0;background:var(--red);box-shadow:0 2px 6px rgba(232,81,63,.35);display:grid;place-items:center}
+.shoot:disabled{opacity:.5}
+.cd{display:none;gap:16px;align-items:center;font-size:24px;font-weight:700;color:#c9c2be;height:48px}
+.cd span.on{color:var(--red)}
+.right{justify-self:end;display:flex;gap:8px}
+.fx{border:1px solid var(--line);background:#fff;border-radius:7px;padding:0 16px;height:32px;font-size:13px;color:#3a3532}
+.fx[aria-pressed=true]{background:#ebe5e2}
 </style>
+  <div class="strip" id="strip"></div>
   <div class="bar">
     <div class="seg" role="group" aria-label="촬영 방식">
-      <button id="m4" aria-pressed="false" aria-label="4컷 촬영"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><rect x="1" y="1" width="7" height="7" rx="1"/><rect x="10" y="1" width="7" height="7" rx="1"/><rect x="1" y="10" width="7" height="7" rx="1"/><rect x="10" y="10" width="7" height="7" rx="1"/></svg></button>
-      <button id="m1" aria-pressed="true" aria-label="1장 촬영"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><rect x="1" y="3" width="16" height="12" rx="1.5"/></svg></button>
+      <button id="m4" aria-pressed="false" aria-label="4컷 촬영"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="1.5" width="6" height="6" rx="1"/><rect x="10.5" y="1.5" width="6" height="6" rx="1"/><rect x="1.5" y="10.5" width="6" height="6" rx="1"/><rect x="10.5" y="10.5" width="6" height="6" rx="1"/></svg></button>
+      <button id="m1" aria-pressed="true" aria-label="1장 촬영"><svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="2.5" width="15" height="13" rx="2"/><circle cx="9" cy="8" r="2.4"/><path d="M4.5 14c1-2.2 2.6-3.2 4.5-3.2s3.5 1 4.5 3.2"/></svg></button>
     </div>
     <div>
-      <button class="shoot" id="shoot" aria-label="사진 찍기" disabled><svg width="28" height="22" viewBox="0 0 28 22" fill="#fff"><path d="M9 2.5 10.6 0h6.8L19 2.5h5A4 4 0 0 1 28 6.5V18a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V6.5a4 4 0 0 1 4-4h5Z"/><circle cx="14" cy="12" r="5.6" fill="#d42a22"/><circle cx="14" cy="12" r="3.6" fill="#fff"/></svg></button>
+      <button class="shoot" id="shoot" aria-label="사진 찍기" disabled><svg width="22" height="18" viewBox="0 0 28 22" fill="#fff"><path d="M9 2.5 10.6 0h6.8L19 2.5h5A4 4 0 0 1 28 6.5V18a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V6.5a4 4 0 0 1 4-4h5Z"/><circle cx="14" cy="12" r="5.6" fill="#e8513f"/><circle cx="14" cy="12" r="3.4" fill="#fff"/></svg></button>
       <div class="cd" id="cd"><span>3</span><span>2</span><span>1</span></div>
     </div>
     <div class="right"><button class="fx" id="saveAll" hidden>모두 저장</button><button class="fx" id="fx" aria-pressed="true">효과</button></div>
   </div>
-  <div class="strip" id="strip"></div>
 </div>
 
 <style>
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;place-items:center;padding:20px;z-index:9}
+.modal{position:fixed;inset:0;background:rgba(40,30,28,.6);backdrop-filter:blur(4px);display:none;place-items:center;padding:20px;z-index:9}
 .modal.on{display:grid}
 .modal .box{display:grid;gap:12px;justify-items:center;max-width:min(960px,100%)}
-.modal img{max-width:100%;max-height:72dvh;border-radius:8px}
-.modal .msg{font-size:13px;color:var(--dim);min-height:1.2em}
+.modal img{max-width:100%;max-height:72dvh;border-radius:6px;border:6px solid #fff;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.modal .msg{font-size:13px;color:#fff;min-height:1.2em}
 </style>
 <div class="modal" id="modal" role="dialog" aria-label="사진 보기">
   <div class="box">
@@ -159,9 +160,9 @@ const EFFECTS=[{id:'bunny',n:'토끼 모자'},{id:'hood',n:'바라클라바'},{i
 
 const $=s=>document.querySelector(s);
 const stage=$('#stage'),sx=stage.getContext('2d');
-const MP_CDN='https://cdn.jsdelivr.net/npm/@mediapipe/holistic@0.5.1675471629/';
-let MP=MP_CDN,W=1280,H=720,src=null,isVideo=false,holistic=null,busy=false,ready=false;
-let face=null,pose=null,haveMask=false,maskData=null;
+const CDN={face_mesh:'https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/',selfie_segmentation:'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1.1675465747/'};
+let W=1280,H=720,src=null,isVideo=false,fm=null,seg=null,busy=false,ready=false,segTick=0;
+let faces=[],face=null,haveMask=false,maskData=null;
 let cur=-1,grid=true,four=false,shooting=false;
 const R=(a,b)=>a+Math.random()*(b-a);
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -182,8 +183,7 @@ for(const k in PK)(PK[k].files||[]).forEach(f=>loadImg(f));
 /* ---------- anchors ---------- */
 function headF(){if(!face)return null;const a=face[234],b=face[454],t=face[10],c=face[152];const w=Math.hypot(b.x-a.x,b.y-a.y);return{x:t.x,y:t.y,a:Math.atan2(b.y-a.y,b.x-a.x),u:w,v:w,cx:(t.x+c.x)/2,cy:(t.y+c.y)/2,fh:Math.hypot(c.x-t.x,c.y-t.y)}}
 function faceF(F){return F&&{x:F.cx,y:F.cy,a:F.a,u:F.u,v:F.fh*1.0}}
-function bodyF(F){
-  if(pose&&pose[11].v>.5&&pose[12].v>.5&&(!face||(pose[11].y+pose[12].y)/2>face[152].y)){const a=pose[12],b=pose[11],w=Math.hypot(b.x-a.x,b.y-a.y);return{x:(a.x+b.x)/2,y:(a.y+b.y)/2,a:Math.atan2(b.y-a.y,b.x-a.x),u:w,v:w}}
+function bodyF(F){ // 여러 명이라 어깨는 얼굴 위치·크기로 추정해요
   if(F){const ch=face[152];return{x:ch.x-Math.sin(F.a)*F.u*.6,y:ch.y+Math.cos(F.a)*F.u*.6,a:F.a,u:F.u*1.9,v:F.u*1.9}}
   return null}
 function placeholder(c,w,h,label){c.save();c.setLineDash([w*.04,w*.03]);c.lineWidth=Math.max(2,w*.008);c.strokeStyle='rgba(255,255,255,.75)';c.fillStyle='rgba(232,64,58,.18)';c.fillRect(0,0,w,h);c.strokeRect(0,0,w,h);
@@ -201,9 +201,8 @@ function drawLayer(c,L,fr){
 
 /* ---------- stars that fall and pile up on head, shoulders, arms ---------- */
 let P=[],S=[],lastT=performance.now(),BASE=null;
-const ANCH=[0,2,5,7,8,11,12,13,14,15,16];
 /* 몸 윗선: 얼굴(머리카락 포함 타원) + 어깨선. 별은 이 선에 닿으면 멈춰요 */
-function bodySurface(){
+function surfaceOne(){
   const F=headF();if(!F)return null;const B=bodyF(F);
   const c=face[10],cx=F.cx,top=c.y-F.u*.32,cy=F.cy-F.u*.05,ry=cy-top,rx=F.u*.66;
   let pts=null;
@@ -212,7 +211,8 @@ function bodySurface(){
   return x=>{let y=1e9;const t=(x-cx)/rx;if(t>-1&&t<1)y=cy-ry*Math.sqrt(1-t*t);
     if(pts)for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];const lo=Math.min(a.x,b.x),hi=Math.max(a.x,b.x);if(x>=lo&&x<=hi&&hi>lo){const yy=a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x);if(yy<y)y=yy}}
     return y}}
-function anchors(){const m={};if(pose)for(const i of ANCH)if(pose[i].v>.5)m['p'+i]=pose[i];if(face)for(const i of[10,234,454])m['f'+i]=face[i];return m}
+function bodySurface(){const fs=[];for(const f of faces){face=f;const g=surfaceOne();if(g)fs.push(g)}face=null;if(!fs.length)return null;return x=>{let y=1e9;for(const g of fs){const v=g(x);if(v<y)y=v}return y}}
+function anchors(){const m={};faces.forEach((f,i)=>{face=f;for(const k of[10,234,454,152])m[`f${i}_${k}`]=f[k];const F=headF(),B=bodyF(F);if(B){const ca=Math.cos(B.a),sa=Math.sin(B.a);for(const[n,d] of[['L',-.5],['C',0],['R',.5]])m[`b${i}_${n}`]={x:B.x+d*B.u*ca,y:B.y+d*B.u*sa}}});face=null;return m}
 function maskAt(x,y){if(!maskData)return 0;const X=x/W*mc.width|0,Y=y/H*mc.height|0;if(X<0||Y<0||X>=mc.width||Y>=mc.height)return 0;return maskData[(Y*mc.width+X)*4+3]}
 function stepStars(){
   const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000);lastT=now;const am=anchors(),u=Math.max(W,H)/1280;
@@ -247,11 +247,11 @@ function drawCell(c,id){
   BASE=c.getTransform();
   c.drawImage(fc,0,0,W,H);
   if(id==='stars'){drawStars(c);return}
-  const L=CFG[id];if(!L)return;
-  const F=headF(),fr={head:F,face:faceF(F),body:bodyF(F)};
+  const L=CFG[id];if(!L||!faces.length)return;
+  const frs=faces.map(f=>{face=f;const F=headF();return{head:F,face:faceF(F),body:bodyF(F)}});face=null;
   const back=L.filter(l=>l.behind),front=L.filter(l=>!l.behind);
-  if(back.length){back.forEach(l=>fr[l.anchor]&&drawLayer(c,l,fr[l.anchor]));if(haveMask)c.drawImage(pc,0,0,W,H)}
-  front.forEach(l=>fr[l.anchor]&&drawLayer(c,l,fr[l.anchor]));
+  if(back.length){frs.forEach(fr=>back.forEach(l=>fr[l.anchor]&&drawLayer(c,l,fr[l.anchor])));if(haveMask)c.drawImage(pc,0,0,W,H)}
+  frs.forEach(fr=>front.forEach(l=>fr[l.anchor]&&drawLayer(c,l,fr[l.anchor])));
 }
 /* 필름 톤: 살짝 따뜻하게, 채도 낮게, 검은색 띄우고, 입자감 */
 const GRAIN=(()=>{const g=mk(256,256),x=g.getContext('2d'),d=x.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){const v=128+(Math.random()-.5)*90;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);return g})();
@@ -264,7 +264,7 @@ function film(c){c.save();
 function render(){
   requestAnimationFrame(render);if(!ready)return;
   if(grid||EFFECTS[cur]?.id==='stars')stepStars();
-  sx.setTransform(1,0,0,1,0,0);sx.fillStyle='#000';sx.fillRect(0,0,W,H);
+  sx.setTransform(1,0,0,1,0,0);sx.fillStyle='#f8f4f2';sx.fillRect(0,0,W,H);
   if(grid){const gw=W/3,gh=H/3,gap=Math.max(2,W/320);
     EFFECTS.forEach((e,i)=>{const x=i%3*gw,y=(i/3|0)*gh;
       sx.save();sx.beginPath();sx.rect(x+gap/2,y+gap/2,gw-gap,gh-gap);sx.clip();sx.setTransform(-1/3,0,0,1/3,x+gw,y);drawCell(sx,e.id);sx.restore();
@@ -274,30 +274,40 @@ function render(){
   else{sx.setTransform(-1,0,0,1,W,0);drawCell(sx,EFFECTS[cur]?.id||'none')}
 }
 
-/* ---------- MediaPipe Holistic ---------- */
+/* ---------- MediaPipe: Face Mesh(최대 4명) + Selfie Segmentation(사람 윤곽) ---------- */
 const prog=$('#prog'),note=$('#note');
 function loadScript(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.crossOrigin='anonymous';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function base(name){try{const r=await fetch(`./mp/${name}/${name}.binarypb`,{method:'HEAD'});if(r.ok)return `./mp/${name}/`}catch(e){}return CDN[name]}
 async function initModel(){
-  if(holistic)return;prog.textContent='인식 모델 불러오는 중… (처음 한 번, 30MB 안팎)';
-  try{const r=await fetch('./mp/holistic.binarypb',{method:'HEAD'});if(r.ok)MP='./mp/'}catch(e){}
-  await loadScript(MP+'holistic.js');
-  holistic=new Holistic({locateFile:f=>MP+f});
-  holistic.setOptions({modelComplexity:0,smoothLandmarks:true,enableSegmentation:true,smoothSegmentation:true,refineFaceLandmarks:false,minDetectionConfidence:.5,minTrackingConfidence:.5,selfieMode:false});
-  holistic.onResults(onRes);await holistic.initialize();
+  if(fm)return;prog.textContent='인식 모델 불러오는 중… (처음 한 번, 20MB 안팎)';
+  const fb=await base('face_mesh'),sb=await base('selfie_segmentation');
+  await loadScript(fb+'face_mesh.js');await loadScript(sb+'selfie_segmentation.js');
+  fm=new FaceMesh({locateFile:f=>fb+f});
+  fm.setOptions({maxNumFaces:4,refineLandmarks:false,minDetectionConfidence:.5,minTrackingConfidence:.5,selfieMode:false});
+  fm.onResults(onFace);await fm.initialize();
+  seg=new SelfieSegmentation({locateFile:f=>sb+f});
+  seg.setOptions({modelSelection:1,selfieMode:false});seg.onResults(onSeg);await seg.initialize();
 }
-function onRes(r){
+function onFace(r){
   fx.drawImage(r.image,0,0,W,H);
-  if(r.faceLandmarks){const n=r.faceLandmarks.map(p=>({x:p.x*W,y:p.y*H}));if(face&&isVideo)for(let i=0;i<n.length;i++){n[i].x=face[i].x*.4+n[i].x*.6;n[i].y=face[i].y*.4+n[i].y*.6}face=n}else face=null;
-  pose=r.poseLandmarks?r.poseLandmarks.map(p=>({x:p.x*W,y:p.y*H,v:p.visibility??1})):null;
-  if(r.segmentationMask){mx.clearRect(0,0,mc.width,mc.height);mx.drawImage(r.segmentationMask,0,0,mc.width,mc.height);
-    const id=mx.getImageData(0,0,mc.width,mc.height),d=id.data;let opaque=true;for(let i=3;i<d.length;i+=400)if(d[i]<255){opaque=false;break}
-    for(let i=0;i<d.length;i+=4){const v=opaque?d[i]:d[i+3];d[i]=d[i+1]=d[i+2]=255;d[i+3]=v}
-    mx.putImageData(id,0,0);maskData=d;haveMask=true;
-    px.globalCompositeOperation='copy';px.drawImage(mc,0,0,W,H);px.globalCompositeOperation='source-in';px.drawImage(fc,0,0,W,H);px.globalCompositeOperation='source-over'}
-  else{haveMask=false;maskData=null}
+  const list=(r.multiFaceLandmarks||[]).map(l=>l.map(p=>({x:p.x*W,y:p.y*H})));
+  // 이전 프레임의 같은 사람과 짝지어 살짝 부드럽게
+  const prev=faces,used=new Set();
+  list.forEach(n=>{let best=-1,bd=(W*.15)**2;prev.forEach((o,j)=>{if(used.has(j))return;const d=(o[1].x-n[1].x)**2+(o[1].y-n[1].y)**2;if(d<bd){bd=d;best=j}});
+    if(best>=0){used.add(best);const o=prev[best];for(let i=0;i<n.length;i++){n[i].x=o[i].x*.4+n[i].x*.6;n[i].y=o[i].y*.4+n[i].y*.6}}});
+  faces=list.sort((a,b)=>a[1].x-b[1].x);
 }
-function setSize(w,h){const k=Math.min(1,1280/Math.max(w,h));W=Math.round(w*k);H=Math.round(h*k);for(const c of[stage,fc,pc]){c.width=W;c.height=H}mc.width=Math.round(W/4);mc.height=Math.round(H/4);P=[];S=[];face=null;pose=null}
-async function pump(){if(!isVideo)return;if(!busy&&src.readyState>=2){busy=true;try{await holistic.send({image:src})}catch(e){}busy=false}requestAnimationFrame(pump)}
+function onSeg(r){
+  if(!r.segmentationMask){haveMask=false;maskData=null;return}
+  mx.clearRect(0,0,mc.width,mc.height);mx.drawImage(r.segmentationMask,0,0,mc.width,mc.height);
+  const id=mx.getImageData(0,0,mc.width,mc.height),d=id.data;let opaque=true;for(let i=3;i<d.length;i+=400)if(d[i]<255){opaque=false;break}
+  for(let i=0;i<d.length;i+=4){const v=opaque?d[i]:d[i+3];d[i]=d[i+1]=d[i+2]=255;d[i+3]=v}
+  mx.putImageData(id,0,0);maskData=d;haveMask=true;
+  px.globalCompositeOperation='copy';px.drawImage(mc,0,0,W,H);px.globalCompositeOperation='source-in';px.drawImage(fc,0,0,W,H);px.globalCompositeOperation='source-over'}
+function setSize(w,h){const k=Math.min(1,1280/Math.max(w,h));W=Math.round(w*k);H=Math.round(h*k);for(const c of[stage,fc,pc]){c.width=W;c.height=H}mc.width=Math.round(W/4);mc.height=Math.round(H/4);P=[];S=[];faces=[];face=null}
+async function pump(){if(!isVideo)return;if(!busy&&src.readyState>=2){busy=true;try{await fm.send({image:src});
+  // 사람 윤곽은 날개 효과에만 필요해서 그때만 계산
+  if((grid&&(++segTick%2===0))||EFFECTS[cur]?.id==='angel')await seg.send({image:src})}catch(e){}busy=false}requestAnimationFrame(pump)}
 function go(){ready=true;$('#start').style.display='none';$('#shoot').disabled=false;syncUI()}
 async function startCam(){note.textContent='';$('#camBtn').hidden=true;$('#startMsg').textContent='카메라를 켜는 중이에요…';let stream;
   try{stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'},audio:false})}
