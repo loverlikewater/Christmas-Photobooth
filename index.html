@@ -96,6 +96,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #6aa8ff;outline-offse
 .right{justify-self:end;display:flex;gap:8px}
 .fx{border:1px solid var(--line);background:#fff;border-radius:7px;padding:0 16px;height:32px;font-size:13px;color:#3a3532}
 .fx[aria-pressed=true]{background:#ebe5e2}
+.fx:disabled{opacity:.45;cursor:default}
 </style>
   <div class="strip" id="strip"></div>
   <div class="bar">
@@ -107,7 +108,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #6aa8ff;outline-offse
       <button class="shoot" id="shoot" aria-label="사진 찍기" disabled><svg width="22" height="18" viewBox="0 0 28 22" fill="#fff"><path d="M9 2.5 10.6 0h6.8L19 2.5h5A4 4 0 0 1 28 6.5V18a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V6.5a4 4 0 0 1 4-4h5Z"/><circle cx="14" cy="12" r="5.6" fill="#e8513f"/><circle cx="14" cy="12" r="3.4" fill="#fff"/></svg></button>
       <div class="cd" id="cd"><span>3</span><span>2</span><span>1</span></div>
     </div>
-    <div class="right"><button class="fx" id="saveAll" hidden>모두 저장</button><button class="fx" id="fx" aria-pressed="true">효과</button></div>
+    <div class="right"><button class="fx" id="saveAll" disabled>모두 저장</button><button class="fx" id="fx" aria-pressed="true">효과</button></div>
   </div>
 </div>
 
@@ -361,7 +362,7 @@ const DB=(()=>{let p=null;const get=()=>p||(p=new Promise((ok,no)=>{try{const r=
   return{put:v=>tx('readwrite',st=>st.put(v)).catch(()=>{}),del:id=>tx('readwrite',st=>st.delete(id)).catch(()=>{}),all:()=>tx('readonly',st=>st.getAll()).catch(()=>[])}})();
 function showShot(rec){const url=URL.createObjectURL(rec.blob),s={id:rec.id,url,name:rec.name};allShots.set(rec.id,rec);syncSaveAll();const b=document.createElement('button');b.setAttribute('aria-label','찍은 사진 보기');const im=document.createElement('img');im.src=url;im.alt='';b.append(im);b.onclick=()=>{open={s,b};$('#big').src=url;$('#msg').textContent='';$('#modal').classList.add('on')};$('#strip').prepend(b)}
 const allShots=new Map();
-function syncSaveAll(){$('#saveAll').hidden=!allShots.size;$('#saveAll').textContent=`모두 저장 (${allShots.size})`}
+function syncSaveAll(){const n=allShots.size;$('#saveAll').disabled=!n;$('#saveAll').textContent=n?`모두 저장 (${n})`:'모두 저장'}
 function addShot(blob){const id=Date.now(),rec={id,blob,name:`christmas-booth-${id}.jpg`};showShot(rec);DB.put(rec)}
 DB.all().then(list=>{(list||[]).sort((a,b)=>a.id-b.id).forEach(showShot)});
 $('#close').onclick=()=>$('#modal').classList.remove('on');
